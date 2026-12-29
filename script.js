@@ -190,6 +190,7 @@
   const before = screens.map((_, i) => screens.slice(0, i).flat().length);
   const total = screens.flat().length;
   let phone, names, track, links, current = -1, queued = false;
+  let shown = null, resting = true, restTimer, last = 0;
 
   function build() {
     phone = document.createElement('div');
@@ -266,11 +267,21 @@
     const whole = Math.floor(at);
     // Rest on each screen, swipe quickly in between
     let part = Math.min(1, Math.max(0, (at - whole - 0.3) / 0.4));
-    part = calm.matches ? Math.round(part) : part * part * (3 - 2 * part);
-    // The phone turns towards the next screen as it swipes
-    const turn = Math.sin(part * Math.PI);
-    phone.firstChild.style.transform = 'rotateY(' + (-26 * turn) + 'deg) rotateZ(' + (2 * turn) + 'deg) scale(' + (1 - 0.05 * turn) + ')';
-    track.style.transform = 'translateX(' + (-(whole + part) * 100) + '%)';
+    part = part * part * (3 - 2 * part);
+    // Once the page stops moving, always finish on a whole screen
+    const goal = resting || calm.matches ? Math.round(at) : whole + part;
+    if (shown === null || calm.matches) shown = goal;
+    const gap = goal - shown;
+    // Catch up by time, not by frame, so slow computers settle just as fast
+    const time = performance.now();
+    const step = 1 - Math.exp(-Math.min(200, Math.max(8, time - last)) / 70);
+    last = time;
+    shown = Math.abs(gap) < 0.004 ? goal : shown + gap * step;
+    if (shown !== goal) queue();
+    track.style.transform = 'translateX(' + (-shown * 100) + '%)';
+    // The phone turns towards the next screen as it swipes, less so when it races past several
+    const turn = Math.sin((shown - Math.floor(shown)) * Math.PI) / (1 + Math.max(0, Math.abs(gap) - 1) * 2);
+    phone.firstChild.style.transform = turn < 0.001 ? '' : 'rotateY(' + (-26 * turn) + 'deg) rotateZ(' + (2 * turn) + 'deg) scale(' + (1 - 0.05 * turn) + ')';
 
     const now = before.findLastIndex((b) => b <= Math.round(at));
     const area = list.getBoundingClientRect();
@@ -301,11 +312,23 @@
       section.classList.remove('section--stage', 'is-live', ...colours);
       apps.forEach((app) => app.classList.remove('is-current'));
       current = -1;
+      shown = null;
     }
   }
   arrange();
   wide.addEventListener('change', arrange);
-  addEventListener('scroll', queue, { passive: true });
+  // Opened at an app's own address: go there again now that the layout is final
+  addEventListener('load', () => {
+    const fresh = (performance.getEntriesByType('navigation')[0] || {}).type === 'navigate';
+    const app = apps.find((x) => '#' + x.id === location.hash);
+    if (fresh && app && wide.matches) app.scrollIntoView({ behavior: 'instant' });
+  });
+  addEventListener('scroll', () => {
+    resting = false;
+    clearTimeout(restTimer);
+    restTimer = setTimeout(() => { resting = true; queue(); }, 140);
+    queue();
+  }, { passive: true });
   addEventListener('resize', queue);
 })();
 

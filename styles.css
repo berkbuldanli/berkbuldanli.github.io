@@ -604,6 +604,7 @@ main { overflow-x: clip; } /* tilted phones may reach past the edge; unlike hidd
   grid-column: 1;
   height: auto;
   min-height: max(64vh, 440px);
+  scroll-margin-top: calc((100vh - max(64vh, 440px)) / 2); /* a click on a name centres the app */
   justify-content: center;
   overflow: visible;
   border-radius: 0;
