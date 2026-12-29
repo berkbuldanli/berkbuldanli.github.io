@@ -94,6 +94,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 ::selection { background: var(--accent); color: var(--on-accent); }
 img { max-width: 100%; display: block; }
 
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 .skip-link {
   position: absolute;
   left: -999px; top: 0;
@@ -106,7 +108,7 @@ img { max-width: 100%; display: block; }
 .skip-link:focus { left: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
 }
 
@@ -336,11 +338,15 @@ img { max-width: 100%; display: block; }
 .hero__lede { font-size: clamp(1.05rem, 1.6vw, 1.18rem); color: var(--ink-soft); max-width: 31em; margin: 0 0 1.9rem; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
-.hero__phones { position: relative; height: 520px; }
+.hero__phones { position: relative; height: 520px; transform: perspective(1400px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 0.4s ease-out; }
 .hero__phones .phone { position: absolute; left: 50%; width: 220px; }
 .hero__phones .phone--front { top: 0; margin-left: -110px; width: 236px; }
 .hero__phones .phone--left  { top: 48px; margin-left: -232px; --turn: -7deg; --from: 120px; }
 .hero__phones .phone--right { top: 48px; margin-left: 12px; --turn: 7deg; --from: -120px; }
+
+/* Headline letters, split by script.js */
+.hero__title .word { display: inline-block; white-space: nowrap; }
+.hero__title .word i { display: inline-block; font-style: normal; will-change: transform; }
 
 /* The fan opens on load, then closes again as the hero scrolls away (--close, 0 to 1, from script.js) */
 .hero__phones .phone {
@@ -585,7 +591,7 @@ img { max-width: 100%; display: block; }
 .is-stage .app {
   grid-column: 1;
   height: auto;
-  min-height: 92vh;
+  min-height: max(64vh, 440px);
   justify-content: center;
   overflow: visible;
   border-radius: 0;
@@ -595,6 +601,7 @@ img { max-width: 100%; display: block; }
   transition: opacity 0.5s var(--ease);
 }
 .is-stage .app.is-current { opacity: 1; }
+.is-stage #app-moon { margin-bottom: 16vh; } /* keeps the phone pinned until the last text is centred */
 .is-stage .app__text { padding: 0; }
 .is-stage .app__screens { display: none; }
 .is-stage .app__title, .is-stage .app--third .app__title { font-size: clamp(2.8rem, 5.4vw, 4.6rem); line-height: 0.96; margin-bottom: 1.1rem; letter-spacing: -0.04em; font-weight: 800; }
@@ -602,7 +609,7 @@ img { max-width: 100%; display: block; }
 .is-stage .app__kind, .is-stage .app__tech { font-size: 0.95rem; }
 
 .stage__phone, .stage__names { grid-row: 1 / span 7; position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); display: flex; align-items: center; }
-.stage__phone { grid-column: 2; justify-content: center; }
+.stage__phone { grid-column: 2; justify-content: center; perspective: 1300px; }
 .stage__phone .phone { height: min(690px, 100vh - var(--header-h) - 48px); aspect-ratio: 574 / 1226; width: auto; padding: 8px; border-radius: 44px; cursor: grab; touch-action: pan-y; user-select: none; }
 .stage__phone .phone:active { cursor: grabbing; }
 .stage__view { height: 100%; overflow: hidden; border-radius: 36px; background: #FFFCF3; }
@@ -668,6 +675,66 @@ img { max-width: 100%; display: block; }
   .writing a:hover { padding-left: 0.75rem; padding-right: 0.75rem; }
   .writing__src { justify-self: start; }
 }
+
+/* ===================================================================
+   Hamish
+   =================================================================== */
+.hamish {
+  position: relative;
+  max-width: var(--max);
+  height: 230px;
+  margin: -3rem auto 0;
+  padding: 0 clamp(1.1rem, 4vw, 2rem);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.hamish__pet { width: 250px; padding: 0; border: 0; background: none; cursor: pointer; transform: translateY(100%); transition: transform 0.9s cubic-bezier(0.34, 1.4, 0.5, 1); }
+.hamish.is-up .hamish__pet { transform: none; }
+.hamish__pet svg { display: block; width: 100%; overflow: visible; }
+.hamish__say {
+  position: absolute;
+  left: 50%;
+  bottom: 158px;
+  margin: 0 0 0 118px;
+  padding: 0.5rem 1rem;
+  border-radius: 20px 20px 20px 4px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.95rem;
+  font-weight: 500;
+  opacity: 0;
+  transform: scale(0.7);
+  transform-origin: 0 100%;
+  transition: opacity 0.3s 0.6s, transform 0.4s 0.6s var(--ease);
+}
+.hamish.is-up .hamish__say { opacity: 1; transform: none; }
+.hamish svg * { transform-box: fill-box; }
+.hamish svg [transform] { transform-box: view-box; }
+.hamish .head { transform-box: view-box; transform: translate(var(--hx, 0px), calc(-134px + var(--hy, 0px))); transition: transform 0.25s ease-out; }
+.hamish .look { transform: translate(var(--ex, 0px), var(--ey, 0px)); transition: transform 0.12s ease-out; }
+.hamish .open { transform-origin: 50% 50%; animation: blink 4s infinite; }
+.hamish .tail { transform-origin: 0% 100%; animation: wag 0.9s infinite alternate ease-in-out; }
+.hamish .ear { transform-origin: 100% 20%; animation: flick 6s infinite; }
+.hamish :is(.grin, .hearts), .hamish.is-glad .eye.open { display: none; }
+.hamish.is-glad :is(.grin, .hearts) { display: block; }
+.hamish.is-glad .hearts path { animation: love 1.4s ease-out both; }
+.hamish__jig { transform-origin: 50% 100%; }
+.hamish.is-glad .hamish__jig { animation: jig 0.3s 5 ease-in-out; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+@keyframes wag { from { transform: rotate(-14deg); } to { transform: rotate(22deg); } }
+@keyframes flick { 0%, 86%, 100% { transform: none; } 89%, 95% { transform: rotate(16deg); } 92% { transform: rotate(-8deg); } }
+@keyframes jig { 25% { transform: rotate(-3deg) scaleY(0.97); } 75% { transform: rotate(3deg) translateY(-5px); } }
+@keyframes love { from { opacity: 0; translate: 0 20px; } 30% { opacity: 1; } to { opacity: 0; translate: 0 -40px; } }
+@media (max-width: 620px) {
+  .hamish { height: 200px; }
+  .hamish__pet { width: 210px; margin-right: 90px; }
+  .hamish__say { left: auto; right: 1.1rem; bottom: 150px; margin: 0; max-width: 150px; line-height: 1.35; }
+}
+
+/* Light and dark spread out from the button (script.js) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* ===================================================================
    Contact / Footer  (always dark, via footer tokens)

@@ -16,7 +16,17 @@
   apply(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 
   btn.addEventListener('click', () => {
-    apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply(next);
+    const box = btn.getBoundingClientRect();
+    const x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(() => apply(next)).ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(() => {});
   });
 })();
 
@@ -217,6 +227,9 @@
     // Rest on each screen, swipe quickly in between
     let part = Math.min(1, Math.max(0, (at - whole - 0.3) / 0.4));
     part = calm.matches ? Math.round(part) : part * part * (3 - 2 * part);
+    // The phone turns towards the next screen as it swipes
+    const turn = Math.sin(part * Math.PI);
+    phone.firstChild.style.transform = 'rotateY(' + (-26 * turn) + 'deg) rotateZ(' + (2 * turn) + 'deg) scale(' + (1 - 0.05 * turn) + ')';
     track.style.transform = 'translateX(' + (-(whole + part) * 100) + '%)';
 
     const now = before.findLastIndex((b) => b <= Math.round(at));
@@ -254,4 +267,106 @@
   wide.addEventListener('change', arrange);
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
+})();
+
+// ===== Headline: the letters start out as a mess, fall into order, and dodge the pointer =====
+(function () {
+  const title = document.querySelector('.hero__title');
+  if (!title || !title.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const text = title.textContent.trim();
+  const spoken = document.createElement('span');
+  spoken.className = 'sr-only';
+  spoken.textContent = text;
+  const shown = document.createElement('span');
+  shown.setAttribute('aria-hidden', 'true');
+  text.split(/\s+/).forEach((word, i) => {
+    if (i) shown.append(' ');
+    const w = document.createElement('span');
+    w.className = 'word';
+    Array.from(word).forEach((ch) => { const l = document.createElement('i'); l.textContent = ch; w.append(l); });
+    shown.append(w);
+  });
+  title.replaceChildren(spoken, shown);
+  const letters = Array.from(shown.querySelectorAll('i'));
+  const spread = Math.min(innerWidth * 0.35, 420);
+  const some = (n) => (Math.random() - 0.5) * 2 * n;
+  letters.forEach((l, i) => l.animate(
+    [{ transform: `translate(${some(spread)}px, ${some(260)}px) rotate(${some(200)}deg) scale(${0.4 + Math.random()})`, opacity: 0 },
+     { opacity: 1, offset: 0.25 },
+     { transform: 'none', opacity: 1 }],
+    { duration: 1100, delay: 100 + i * 14, easing: 'cubic-bezier(0.2, 0.9, 0.2, 1)', fill: 'backwards' }
+  ));
+
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const REACH = 110;
+  let spots = [], frame = 0, mouse = null;
+  const state = letters.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 }));
+  const measure = () => {
+    const from = title.getBoundingClientRect();
+    spots = letters.map((l) => [l.offsetLeft - title.offsetLeft + l.offsetWidth / 2, l.offsetTop - title.offsetTop + l.offsetHeight / 2]);
+    return from;
+  };
+  function step() {
+    const box = title.getBoundingClientRect();
+    let moving = false;
+    letters.forEach((l, i) => {
+      const s = state[i];
+      let tx = 0, ty = 0;
+      if (mouse) {
+        const dx = box.left + spots[i][0] - mouse.x, dy = box.top + spots[i][1] - mouse.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < REACH) { const push = (1 - d / REACH) * 46; tx = (dx / d) * push; ty = (dy / d) * push; }
+      }
+      s.vx = (s.vx + (tx - s.x) * 0.14) * 0.74;
+      s.vy = (s.vy + (ty - s.y) * 0.14) * 0.74;
+      s.x += s.vx; s.y += s.vy;
+      if (Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) + Math.abs(s.vy) > 0.05) {
+        moving = true;
+        l.style.transform = `translate(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px) rotate(${(s.x * 0.5).toFixed(2)}deg)`;
+      } else l.style.transform = '';
+    });
+    frame = moving ? requestAnimationFrame(step) : 0;
+  }
+  const hero = title.closest('.hero');
+  const fan = hero.querySelector('.hero__phones');
+  hero.addEventListener('pointermove', (e) => {
+    if (!frame) { measure(); frame = requestAnimationFrame(step); }
+    mouse = { x: e.clientX, y: e.clientY };
+    fan.style.setProperty('--tilt-y', ((e.clientX / innerWidth - 0.5) * 16).toFixed(2) + 'deg');
+    fan.style.setProperty('--tilt-x', ((0.5 - e.clientY / innerHeight) * 12).toFixed(2) + 'deg');
+  });
+  hero.addEventListener('pointerleave', () => {
+    mouse = null;
+    if (!frame) frame = requestAnimationFrame(step);
+    fan.style.removeProperty('--tilt-y');
+    fan.style.removeProperty('--tilt-x');
+  });
+})();
+
+// ===== Hamish =====
+(function () {
+  const box = document.querySelector('.hamish');
+  if (!box) return;
+  const say = box.querySelector('.hamish__say');
+  const lines = ['Moo! Pure dead brilliant!', 'Had your water today?', 'Go on, say hello to Berk.', 'Fancy a drink?'];
+  let turn = 0, calmDown;
+  new IntersectionObserver((entries) => box.classList.toggle('is-up', entries[0].isIntersecting), { threshold: 0.45 }).observe(box);
+  addEventListener('pointermove', (e) => {
+    if (!box.classList.contains('is-up')) return;
+    const r = box.querySelector('svg').getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.45);
+    const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 220);
+    box.style.setProperty('--ex', ((dx / d) * 4.5 * k).toFixed(1) + 'px');
+    box.style.setProperty('--ey', ((dy / d) * 4.5 * k).toFixed(1) + 'px');
+    box.style.setProperty('--hx', ((dx / d) * 9 * k).toFixed(1) + 'px');
+    box.style.setProperty('--hy', ((dy / d) * 5 * k).toFixed(1) + 'px');
+  }, { passive: true });
+  box.querySelector('button').addEventListener('click', () => {
+    say.textContent = lines[turn++ % lines.length];
+    clearTimeout(calmDown);
+    box.classList.remove('is-glad');
+    void box.offsetWidth;
+    box.classList.add('is-glad');
+    calmDown = setTimeout(() => box.classList.remove('is-glad'), 1600);
+  });
 })();
