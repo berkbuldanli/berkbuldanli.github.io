@@ -21,6 +21,7 @@
 - Co-founder, E-Ticaret 101 Akademi (2020–2022) — e-commerce education initiative.
 
 ## Apps he designs and builds (private for now)
+- Yuva — a moving planner for two: floor plan with furniture at real size, order dates, ideas to vote on.
 - Aquaria Mortalis — a shared pet that stays healthy only if everyone drinks water, checked by bottle photos.
 - Kiler — shared kitchen inventory with expiry dates, shopping list, scanning, and recipe ideas.
 - Window Seat — fifteen offline family games for flights.

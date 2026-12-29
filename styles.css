@@ -547,6 +547,8 @@ main { overflow-x: clip; } /* tilted phones may reach past the edge; unlike hidd
 .app--wide { grid-column: span 7; }
 .app--third { grid-column: span 4; height: 540px; }
 
+.app--yuva    { --tile: #F7E2A0; --tile-ink: #3A2B08; }
+.app--yuva    { grid-column: 1 / -1; }
 .app--aquaria { --tile: #CDEBF7; --tile-ink: #14284B; }
 .app--kiler   { --tile: #D6EBDC; --tile-ink: #12351F; }
 .app--seat    { --tile: #D5E3F8; --tile-ink: #1A2B4A; }
@@ -554,6 +556,7 @@ main { overflow-x: clip; } /* tilted phones may reach past the edge; unlike hidd
 .app--tidy    { --tile: #FFD8CB; --tile-ink: #48203A; }
 .app--tag     { --tile: #F2E1C6; --tile-ink: #3B2A17; }
 .app--moon    { --tile: #24382A; --tile-ink: #F2EFE2; }
+:root[data-theme="dark"] .app--yuva    { --tile: #423410; --tile-ink: #FAEDC4; }
 :root[data-theme="dark"] .app--aquaria { --tile: #123848; --tile-ink: #DDF2FA; }
 :root[data-theme="dark"] .app--kiler   { --tile: #173524; --tile-ink: #DDF0E3; }
 :root[data-theme="dark"] .app--seat    { --tile: #1D2E4C; --tile-ink: #DFE9FA; }
@@ -621,7 +624,7 @@ main { overflow-x: clip; } /* tilted phones may reach past the edge; unlike hidd
 .is-stage .app__desc { font-size: 1.2rem; max-width: 24em; }
 .is-stage .app__kind, .is-stage .app__tech { font-size: 0.95rem; }
 
-.stage__phone, .stage__names { grid-row: 1 / span 7; position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); display: flex; align-items: center; }
+.stage__phone, .stage__names { grid-row: 1 / span 8; position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); display: flex; align-items: center; }
 .stage__phone { grid-column: 2; justify-content: center; perspective: 1300px; }
 .stage__phone .phone { height: min(690px, 100vh - var(--header-h) - 48px); aspect-ratio: 574 / 1226; width: auto; padding: 8px; border-radius: 44px; cursor: grab; touch-action: pan-y; user-select: none; }
 .stage__phone .phone:active { cursor: grabbing; }
