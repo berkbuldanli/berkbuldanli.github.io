@@ -20,6 +20,15 @@
 - Penti (2019–2021) — E-Commerce Product Manager & Business Development Team Lead.
 - Co-founder, E-Ticaret 101 Akademi (2020–2022) — e-commerce education initiative.
 
+## Apps he designs and builds (private for now)
+- Aquaria Mortalis — a shared pet that stays healthy only if everyone drinks water, checked by bottle photos.
+- Kiler — shared kitchen inventory with expiry dates, shopping list, scanning, and recipe ideas.
+- Window Seat — fifteen offline family games for flights.
+- Trial Dial — shows the last day to cancel each free trial and tracks subscriptions.
+- Tidy Paws — an ad-free room-tidying game.
+- Tagalong — a trip planner for two.
+- Moon Garden Calendar — lunar planting days as calendar feeds.
+
 ## Selected projects (self-built browser extensions, Manifest V3)
 - Priority Scorer — RICE/ICE ticket scoring for Jira & Linear.
 - Quick Capture — save pages/highlights as tagged cards with a dashboard.
