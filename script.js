@@ -290,12 +290,18 @@
   const letters = Array.from(shown.querySelectorAll('i'));
   const spread = Math.min(innerWidth * 0.35, 420);
   const some = (n) => (Math.random() - 0.5) * 2 * n;
-  letters.forEach((l, i) => l.animate(
-    [{ transform: `translate(${some(spread)}px, ${some(260)}px) rotate(${some(200)}deg) scale(${0.4 + Math.random()})`, opacity: 0 },
-     { opacity: 1, offset: 0.25 },
-     { transform: 'none', opacity: 1 }],
-    { duration: 1100, delay: 100 + i * 14, easing: 'cubic-bezier(0.2, 0.9, 0.2, 1)', fill: 'backwards' }
-  ));
+  letters.forEach((l, i) => {
+    // Hang in the air for a moment, then drop into place one after another
+    const time = 2000 + i * 30;
+    const mess = `translate(${some(spread)}px, ${some(260)}px) rotate(${some(200)}deg) scale(${0.4 + Math.random()})`;
+    l.animate(
+      [{ transform: mess, opacity: 0 },
+       { transform: mess, opacity: 1, offset: 250 / time },
+       { transform: mess, opacity: 1, offset: (700 + i * 30) / time, easing: 'cubic-bezier(0.3, 0.9, 0.25, 1)' },
+       { transform: 'none', opacity: 1 }],
+      { duration: time, fill: 'backwards' }
+    );
+  });
 
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const REACH = 110;
