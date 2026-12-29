@@ -137,6 +137,46 @@
   addEventListener('scroll', onScroll, { passive: true });
 })();
 
+// ===== Hero: tap a phone at the back to bring it to the front =====
+(function () {
+  const fan = document.querySelector('.hero__phones');
+  if (!fan) return;
+  const phones = Array.from(fan.querySelectorAll('.phone'));
+  const slot = (phone) => ['phone--front', 'phone--left', 'phone--right'].find((s) => phone.classList.contains(s));
+  let timer;
+  function label() {
+    phones.forEach((phone) => {
+      const front = slot(phone) === 'phone--front';
+      const app = phone.querySelector('img').alt.split(':')[0];
+      phone.setAttribute('aria-label', front ? app + ', at the front' : 'Bring ' + app + ' to the front');
+      phone.setAttribute('aria-pressed', String(front));
+    });
+  }
+  function bring(phone) {
+    const place = slot(phone);
+    if (place === 'phone--front') return;
+    const front = phones.find((p) => slot(p) === 'phone--front');
+    fan.classList.add('is-settled', 'is-swapping');
+    void fan.offsetWidth;
+    phone.classList.replace(place, 'phone--front');
+    front.classList.replace('phone--front', place);
+    label();
+    clearTimeout(timer);
+    timer = setTimeout(() => fan.classList.remove('is-swapping'), 800);
+  }
+  phones.forEach((phone) => {
+    phone.setAttribute('role', 'button');
+    phone.tabIndex = 0;
+    phone.addEventListener('click', () => bring(phone));
+    phone.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      bring(phone);
+    });
+  });
+  label();
+})();
+
 // ===== Apps: one pinned phone that swipes from app to app while you scroll (wide screens) =====
 (function () {
   const list = document.querySelector('.apps');

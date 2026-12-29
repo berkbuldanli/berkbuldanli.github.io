@@ -355,6 +355,17 @@ main { overflow-x: clip; } /* tilted phones may reach past the edge; unlike hidd
   animation: fan 1.1s var(--ease) backwards;
 }
 .hero__phones .phone--front { animation-name: rise; }
+.hero__phones .phone--front { z-index: 3; }
+.hero__phones .phone[role="button"] { z-index: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; translate: 0 0; transition: translate 0.35s var(--ease); }
+.hero__phones .phone--front[role="button"] { z-index: 3; cursor: default; }
+.hero__phones .phone:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 34px; }
+@media (hover: hover) {
+  .hero__phones .phone--left:hover { translate: -14px -10px; }
+  .hero__phones .phone--right:hover { translate: 14px -10px; }
+}
+/* Tapping a phone at the back swaps it with the front one (script.js) */
+.hero__phones.is-settled .phone { animation: none; }
+.hero__phones.is-swapping .phone { transition: top 0.75s var(--swap), margin 0.75s var(--swap), width 0.75s var(--swap), transform 0.75s var(--swap), z-index 0.5s linear, translate 0.35s var(--ease); --swap: cubic-bezier(0.5, 0, 0.15, 1.15); }
 @keyframes fan { from { opacity: 0; transform: translate(var(--from), 90px) rotate(0deg); } }
 @keyframes rise { from { opacity: 0; transform: translateY(90px); } }
 
