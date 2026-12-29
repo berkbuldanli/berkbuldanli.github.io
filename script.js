@@ -113,3 +113,145 @@
 
   sections.forEach((section) => spy.observe(section));
 })();
+
+// ===== Hero: the phone fan closes as it scrolls away =====
+(function () {
+  const fan = document.querySelector('.hero__phones');
+  if (!fan || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const onScroll = () => {
+    const start = fan.offsetTop - innerHeight * 0.25;
+    const done = Math.min(1, Math.max(0, (scrollY - Math.max(0, start)) / 420));
+    fan.style.setProperty('--close', done.toFixed(3));
+  };
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+})();
+
+// ===== Apps: one pinned phone that swipes from app to app while you scroll (wide screens) =====
+(function () {
+  const list = document.querySelector('.apps');
+  const section = document.getElementById('projects');
+  if (!list || !section) return;
+  const wide = matchMedia('(min-width: 961px) and (min-height: 560px)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const apps = Array.from(list.querySelectorAll('.app'));
+  const colours = apps.map((app) => Array.from(app.classList).find((c) => /^app--(?!wide|third)/.test(c)));
+  const screens = apps.map((app) => Array.from(app.querySelectorAll('img')));
+  const before = screens.map((_, i) => screens.slice(0, i).flat().length);
+  const total = screens.flat().length;
+  let phone, names, track, links, current = -1, queued = false;
+
+  function build() {
+    phone = document.createElement('div');
+    phone.className = 'stage__phone';
+    phone.innerHTML = '<div class="phone"><div class="stage__view"><div class="stage__track"></div></div></div>';
+    track = phone.querySelector('.stage__track');
+    screens.flat().forEach((img) => {
+      const copy = img.cloneNode();
+      copy.removeAttribute('loading');
+      copy.removeAttribute('src');
+      copy.dataset.src = img.getAttribute('src');
+      copy.draggable = false;
+      track.append(copy);
+    });
+    // Load the screens shortly before the section comes into view
+    new IntersectionObserver((entries, seen) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      track.querySelectorAll('img').forEach((img) => { img.src = img.dataset.src; });
+      seen.disconnect();
+    }, { rootMargin: '1200px' }).observe(section);
+
+    names = document.createElement('nav');
+    names.className = 'stage__names';
+    names.setAttribute('aria-label', 'Apps');
+    const ul = names.appendChild(document.createElement('ul'));
+    links = apps.map((app) => {
+      const a = document.createElement('a');
+      a.href = '#' + app.id;
+      a.textContent = app.querySelector('.app__title').textContent;
+      ul.appendChild(document.createElement('li')).append(a);
+      return a;
+    });
+
+    // Swiping the phone moves the page to the next or previous screen
+    let from = null;
+    phone.addEventListener('pointerdown', (e) => { from = e.clientX; });
+    addEventListener('pointerup', (e) => {
+      if (from === null) return;
+      const moved = e.clientX - from;
+      from = null;
+      if (Math.abs(moved) > 30) goTo(Math.round(position()) + (moved < 0 ? 1 : -1));
+    });
+  }
+
+  // An app's first screen stays while its text is centred; a second one gets the last 30% of the scroll
+  const FIRST = 0.7;
+  const toScreens = (part, n) => (n < 2 ? part : part < FIRST ? part / FIRST : 1 + ((part - FIRST) / (1 - FIRST)) * (n - 1));
+  const toPart = (at, n) => (n < 2 ? at : at < 1 ? at * FIRST : FIRST + ((at - 1) / (n - 1)) * (1 - FIRST));
+
+  // Where we are, in screens: 0 is the middle of the first one, 1 the middle of the second
+  function position() {
+    const middle = innerHeight / 2;
+    let at = 0;
+    apps.forEach((app, i) => {
+      const box = app.getBoundingClientRect();
+      const part = Math.min(1, Math.max(0, (middle - box.top) / box.height));
+      if (part > 0) at = before[i] + toScreens(part, screens[i].length);
+    });
+    return Math.min(total - 1, Math.max(0, at - 0.5));
+  }
+
+  function goTo(n) {
+    n = Math.min(total - 1, Math.max(0, n));
+    const i = before.findLastIndex((b) => b <= n);
+    const box = apps[i].getBoundingClientRect();
+    const part = toPart(n - before[i] + 0.5, screens[i].length);
+    scrollTo({ top: scrollY + box.top + box.height * part - innerHeight / 2 });
+  }
+
+  function draw() {
+    queued = false;
+    if (!wide.matches) return;
+    const at = position();
+    const whole = Math.floor(at);
+    // Rest on each screen, swipe quickly in between
+    let part = Math.min(1, Math.max(0, (at - whole - 0.3) / 0.4));
+    part = calm.matches ? Math.round(part) : part * part * (3 - 2 * part);
+    track.style.transform = 'translateX(' + (-(whole + part) * 100) + '%)';
+
+    const now = before.findLastIndex((b) => b <= Math.round(at));
+    const area = list.getBoundingClientRect();
+    const live = area.top < innerHeight * 0.55 && area.bottom > innerHeight * 0.45;
+    section.classList.toggle('is-live', live);
+    if (now === current) return;
+    if (current >= 0) section.classList.remove(colours[current]);
+    section.classList.add(colours[now]);
+    apps.forEach((app, i) => app.classList.toggle('is-current', i === now));
+    links.forEach((a, i) => (i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    current = now;
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+
+  function arrange() {
+    if (wide.matches) {
+      if (!phone) build();
+      list.append(phone, names);
+      list.classList.add('is-stage');
+      list.removeAttribute('tabindex');
+      section.classList.add('section--stage');
+      draw();
+    } else if (phone) {
+      phone.remove();
+      names.remove();
+      list.classList.remove('is-stage');
+      list.tabIndex = 0;
+      section.classList.remove('section--stage', 'is-live', ...colours);
+      apps.forEach((app) => app.classList.remove('is-current'));
+      current = -1;
+    }
+  }
+  arrange();
+  wide.addEventListener('change', arrange);
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+})();
