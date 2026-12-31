@@ -168,7 +168,7 @@ function renderIndex() {
 <title>Writing — Berk Buldanlı</title>
 <meta name="description" content="Essays and notes on product management by Berk Buldanlı — marketplaces, search & recommendations, data migration, and shipping product across markets.">
 <meta name="author" content="Berk Buldanlı">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="robots" content="${posts.length ? "index, follow, max-image-preview:large, max-snippet:-1" : "noindex, follow"}">
 <link rel="canonical" href="${SITE}/writing/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Writing — Berk Buldanlı">
@@ -245,8 +245,9 @@ function renderSitemap() {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: `${SITE}/`, pri: "1.0" },
-    { loc: `${SITE}/writing/`, pri: "0.8" },
-    { loc: `${SITE}/case-ratings-reviews.html`, pri: "0.7" },
+    // An empty blog is kept out of search until there is a post
+    ...(posts.length ? [{ loc: `${SITE}/writing/`, pri: "0.8" }] : []),
+    { loc: `${SITE}/case-ratings-reviews.html`, pri: "0.7", lastmod: "2026-07-10" },
     ...posts.map((p) => ({ loc: `${SITE}/writing/${p.slug}.html`, pri: "0.6", lastmod: new Date(p.date).toISOString().slice(0, 10) })),
   ];
   const body = urls.map((u) => `  <url>
