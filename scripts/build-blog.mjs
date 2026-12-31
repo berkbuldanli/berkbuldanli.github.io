@@ -248,6 +248,7 @@ function renderSitemap() {
     // An empty blog is kept out of search until there is a post
     ...(posts.length ? [{ loc: `${SITE}/writing/`, pri: "0.8" }] : []),
     { loc: `${SITE}/case-ratings-reviews.html`, pri: "0.7", lastmod: "2026-07-10" },
+    { loc: `${SITE}/case-yemeksepeti-migration.html`, pri: "0.7", lastmod: "2026-12-31" },
     ...posts.map((p) => ({ loc: `${SITE}/writing/${p.slug}.html`, pri: "0.6", lastmod: new Date(p.date).toISOString().slice(0, 10) })),
   ];
   const body = urls.map((u) => `  <url>

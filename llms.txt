@@ -36,6 +36,10 @@
 - Quote Snap — turn selected text into shareable quote images.
 - Decision Trail — capture decisions from AI chats into a searchable, exportable log.
 
+## Case studies
+- Ratings & reviews monetization (Delivery Hero): https://berkbuldanli.github.io/case-ratings-reviews.html
+- Moving Yemeksepeti onto the Pandora platform: https://berkbuldanli.github.io/case-yemeksepeti-migration.html
+
 ## Writing
 - Essays on product management on Medium (berkbuldanli.medium.com) and LinkedIn, plus a Lean Marketing interview on Penti's mobile-first conversion work.
 

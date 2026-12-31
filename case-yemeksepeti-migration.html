@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="google-site-verification" content="SwlQEavjgqBGNm-Sq7Nt9OUsEkigqhhfZfAX9S5yGDI">
+<title>Marketplace Data Migration Case Study: Yemeksepeti — Berk Buldanlı</title>
+<meta name="description" content="Case study: how Yemeksepeti, Türkiye&#x27;s largest food-delivery marketplace, moved 20 years of data onto Delivery Hero&#x27;s Pandora platform while it kept running.">
+<meta name="author" content="Berk Buldanlı">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://berkbuldanli.github.io/case-yemeksepeti-migration.html">
+<meta property="og:url" content="https://berkbuldanli.github.io/case-yemeksepeti-migration.html">
+<meta property="og:title" content="Marketplace Data Migration Case Study: Yemeksepeti — Berk Buldanlı">
+<meta property="og:description" content="Case study: how Yemeksepeti, Türkiye&#x27;s largest food-delivery marketplace, moved 20 years of data onto Delivery Hero&#x27;s Pandora platform while it kept running.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://berkbuldanli.github.io/assets/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://berkbuldanli.github.io/assets/og-cover.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;450;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (t !== 'dark' && t !== 'light') {
+        t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Moving a live marketplace onto a global platform",
+  "description": "Case study: how Yemeksepeti, Türkiye's largest food-delivery marketplace, moved 20 years of data onto Delivery Hero's Pandora platform while it kept running.",
+  "url": "https://berkbuldanli.github.io/case-yemeksepeti-migration.html",
+  "mainEntityOfPage": "https://berkbuldanli.github.io/case-yemeksepeti-migration.html",
+  "image": "https://berkbuldanli.github.io/assets/og-cover.png",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://berkbuldanli.github.io/#person",
+    "name": "Berk Buldanlı",
+    "url": "https://berkbuldanli.github.io/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "@id": "https://berkbuldanli.github.io/#person",
+    "name": "Berk Buldanlı",
+    "url": "https://berkbuldanli.github.io/"
+  },
+  "about": [
+    "Data Migration",
+    "Platform Migration",
+    "Product Management",
+    "Marketplace Platforms"
+  ],
+  "keywords": "data migration case study, marketplace migration, platform migration, Yemeksepeti, Delivery Hero, Pandora, product owner"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Berk Buldanlı", "item": "https://berkbuldanli.github.io/" },
+    { "@type": "ListItem", "position": 2, "name": "Work", "item": "https://berkbuldanli.github.io/#work" },
+    { "@type": "ListItem", "position": 3, "name": "Yemeksepeti Platform Migration" }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a href="index.html" class="brand">
+      <span class="brand__name">Berk Buldanlı</span>
+      <span class="brand__role">Product Manager</span>
+    </a>
+    <div class="header-tools">
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <article class="doc">
+    <a href="index.html#work" class="doc__back reveal">← Back to work</a>
+
+    <p class="doc__type reveal">Marketplace · Platform migration</p>
+    <h1 class="doc__title reveal">Moving a live marketplace onto a global platform</h1>
+    <p class="doc__lede reveal">Yemeksepeti is Türkiye's largest food-delivery marketplace. I was the product owner for moving its 20 years of data onto Pandora, Delivery Hero's global platform, while people kept ordering dinner.</p>
+
+    <dl class="glance reveal">
+      <div>
+        <dt>Role</dt>
+        <dd>Product Owner, platform migration</dd>
+      </div>
+      <div>
+        <dt>Team</dt>
+        <dd>A small product and engineering team</dd>
+      </div>
+      <div>
+        <dt>Headline result</dt>
+        <dd>20 years of data moved, with minimal disruption</dd>
+      </div>
+    </dl>
+
+    <div class="reveal">
+<h2>The context</h2>
+<p>Yemeksepeti had been running on its own platform for two decades. Delivery Hero, the group it belongs to, runs many of its other companies on a shared platform called Pandora.</p>
+<p>Moving Yemeksepeti there was a strategic decision. On its own platform, a product team in Türkiye could only improve Yemeksepeti. On a shared one, product development is centralized: one team's work can reach several companies and countries at once.</p>
+<h2>The problem</h2>
+<p>A food-delivery marketplace has no quiet week to close for renovation. Customers, restaurants and couriers all depend on it at the same time, and each of them notices different things when something breaks.</p>
+<p>Two problems had to be solved together. The first was the data: 20 years of it, in structures that had grown with the business, all of which had to arrive complete and correct. The second was the product. The old platform did things that people relied on and the new one did not do yet.</p>
+<h2>What I owned</h2>
+<p>I was responsible for the data migration and for the feature-gap analysis between the two platforms. We were a small team of product managers and mostly backend engineers, working with data-migration experts and QA.</p>
+<p>The migration covered customers, restaurants, menus, orders and reviews.</p>
+<h2>How we approached it</h2>
+<ul>
+<li><strong>Map the old data first.</strong> We worked through the legacy structures to find out what existed, what each part meant, and where it belonged on the new platform.</li>
+<li><strong>List what would be lost.</strong> The gap analysis compared both platforms feature by feature. Critical gaps were closed before the move.</li>
+<li><strong>Test with people who would tell us the truth.</strong> Before going live we ran friends-and-family testing, and I triaged the bugs that came out of it.</li>
+<li><strong>Sequence the cutover.</strong> The move was ordered to keep the marketplace running throughout.</li>
+<li><strong>Stay after launch.</strong> Follow-up work after the migration was part of the plan.</li>
+</ul>
+<h2>The outcome</h2>
+<p>Twenty years of marketplace data now lives on Pandora, and the move was completed with minimal disruption to the business.</p>
+<p>It also put Yemeksepeti on the same platform as other Delivery Hero companies, so it can benefit from product work done elsewhere in the group, and the other way round.</p>
+    </div>
+
+    <p class="reveal" style="margin-top:3rem;">
+      <a href="index.html#contact" class="btn btn--primary">Get in touch</a>
+      <a href="index.html#work" class="btn btn--ghost">See more work</a>
+    </p>
+  </article>
+</main>
+
+<footer class="contact">
+  <p class="contact__footnote">© 2026 Berk Buldanlı · Rotterdam, Netherlands</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
