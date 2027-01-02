@@ -644,7 +644,9 @@ main { overflow-x: clip; } /* tilted phones may reach past the edge; unlike hidd
 .ext img { width: 100%; height: auto; aspect-ratio: 780 / 490; object-fit: cover; border-radius: 10px; border: 1px solid var(--line-strong); }
 .ext__title { font-family: var(--font-body); font-size: 1rem; font-weight: 600; margin: 0.9rem 0 0.2rem; }
 .ext__desc { margin: 0; font-size: 0.92rem; line-height: 1.5; color: var(--muted); }
-@media (max-width: 860px) { .exts__list { grid-template-columns: 1fr 1fr; } }
+.more { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem 1.25rem; }
+.more__item { border-top: 1px solid var(--line-strong); }
+@media (max-width: 860px) { .exts__list, .more { grid-template-columns: 1fr 1fr; } }
 
 /* ===================================================================
    Testimonials

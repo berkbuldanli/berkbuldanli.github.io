@@ -29,6 +29,10 @@
 - Tidy Paws — an ad-free room-tidying game.
 - Tagalong — a trip planner for two.
 - Moon Garden Calendar — lunar planting days as calendar feeds.
+- Shelf — a private log of books, films, series and collections, with ratings and award lists.
+- Calorie Tracker — an offline calorie and macro tracker that keeps the log on the device.
+- Fietsen door Holland — a 3D browser game about cycling through Dutch cities.
+- App Lab — fifteen small tools and games, from wedding seating to a daily coin puzzle.
 
 ## Selected projects (self-built browser extensions, Manifest V3)
 - Priority Scorer — RICE/ICE ticket scoring for Jira & Linear.
